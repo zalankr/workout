@@ -17,7 +17,7 @@
 :root{
   --bg:#0a0e14;--panel:#131a24;--panel2:#1b2533;--line:#27313f;
   --txt:#e8eef5;--dim:#8a8fa8;--accent:#a78bfa;--accent2:#c4b5fd;
-  --green:#36d399;--blue:#60a5fa;--upper:#a78bfa;--lower:#60a5fa;--cardio:#34d399;
+  --green:#36d399;--blue:#60a5fa;--upper:#a78bfa;--lower:#60a5fa;--cardio:#34d399;--kb:#fbbf24;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;}
@@ -45,15 +45,17 @@ header{padding:18px 20px 14px;position:sticky;top:0;z-index:20;
 /* MODE SELECTOR */
 .mode-wrap{padding:0 20px 8px;}
 .mode-label{font-size:13px;color:#8a9ab4;margin-bottom:8px;letter-spacing:.5px;}
-.mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-.mode-tab{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 6px;
+.mode-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.mode-tab{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 4px;
   text-align:center;cursor:pointer;transition:.2s;position:relative;overflow:hidden;}
-.mode-tab .ic{font-size:24px;display:block;margin-bottom:4px;}
-.mode-tab .nm{font-size:15px;font-weight:700;}
-.mode-tab .sub{font-size:11px;color:#8a9ab4;margin-top:2px;}
+.mode-tab .ic{font-size:22px;display:block;margin-bottom:4px;}
+.mode-tab .nm{display:block;font-size:14px;font-weight:700;}
+.mode-tab .sub{display:block;font-size:9px;color:#8a9ab4;margin-top:2px;}
 .mode-tab.active.upper{border-color:var(--upper);box-shadow:0 0 0 1px var(--upper),0 6px 18px rgba(255,90,60,.25);}
 .mode-tab.active.lower{border-color:var(--lower);box-shadow:0 0 0 1px var(--lower),0 6px 18px rgba(60,165,255,.25);}
-.mode-tab.active.cardio{border-color:var(--cardio);box-shadow:0 0 0 1px var(--cardio),0 6px 18px rgba(54,211,153,.25);}
+.mode-tab.active.kb{border-color:var(--kb);box-shadow:0 0 0 1px var(--kb),0 6px 18px rgba(251,191,36,.25);}
+.mode-tab.active.cycle{border-color:var(--cardio);box-shadow:0 0 0 1px var(--cardio),0 6px 18px rgba(54,211,153,.25);}
+.ss-badge{display:inline-block;font-size:10px;font-weight:900;padding:1px 6px;border-radius:6px;margin-right:6px;background:rgba(251,191,36,.18);color:var(--kb);vertical-align:middle;}
 .mode-tab.active .nm{color:var(--txt);}
 .default-badge{position:absolute;top:6px;right:6px;font-size:8px;
   background:var(--accent2);color:#1a1205;padding:2px 5px;border-radius:6px;font-weight:900;letter-spacing:.5px;}
@@ -276,13 +278,16 @@ main{flex:1;padding:8px 16px 40px;}
       <div class="mode-label">루틴 선택 — 오늘 권장 루틴이 자동 선택됩니다.</div>
       <div class="mode-tabs">
         <div class="mode-tab upper" data-mode="upper" onclick="selectMode('upper')">
-          <span class="ic">💪</span><span class="nm">상체</span><span class="sub">UPPER BODY</span>
+          <span class="ic">💪</span><span class="nm">상체</span><span class="sub">UPPER</span>
         </div>
         <div class="mode-tab lower" data-mode="lower" onclick="selectMode('lower')">
-          <span class="ic">🦵</span><span class="nm">하체</span><span class="sub">LOWER BODY</span>
+          <span class="ic">🦵</span><span class="nm">하체</span><span class="sub">LOWER</span>
         </div>
-        <div class="mode-tab cardio" data-mode="cardio" onclick="selectMode('cardio')">
-          <span class="ic">🔔</span><span class="nm">유산소</span><span class="sub">KB + CYCLE</span>
+        <div class="mode-tab kb" data-mode="kb" onclick="selectMode('kb')">
+          <span class="ic">🔔</span><span class="nm">케틀벨</span><span class="sub">SWING</span>
+        </div>
+        <div class="mode-tab cycle" data-mode="cycle" onclick="selectMode('cycle')">
+          <span class="ic">🚲</span><span class="nm">사이클</span><span class="sub">ZONE 2</span>
         </div>
       </div>
     </div>
@@ -296,7 +301,7 @@ main{flex:1;padding:8px 16px 40px;}
         border-radius:10px;padding:10px 12px;margin-bottom:12px;"></div>
       <div class="warmup" id="warmupBox">🔥 워밍업: <b id="warmupTxt">동적 스트레칭 5분</b></div>
       <div id="exerciseList"></div>
-      <!-- CARDIO: 목표 심박존 (유산소 루틴에서만 노출) -->
+      <!-- 목표 심박존 (케틀벨·사이클 루틴에서만 노출) -->
       <div class="cardio-view" id="cardioView">
         <div class="hr-card">
           <h3>❤️ Zone 2 목표 심박존 <span style="color:var(--dim);font-weight:400;font-size:11px;">(1973년생 · 만 53세)</span></h3>
@@ -316,7 +321,7 @@ main{flex:1;padding:8px 16px 40px;}
         </div>
       </div>
 
-      <!-- 사이클 타이머 — 모든 루틴 공통 마무리 (상·하체 15분 / 유산소 30분) -->
+      <!-- 사이클 타이머 — 상체 15분 / 케틀벨 30분 / 사이클 60분 (하체는 없음) -->
       <div class="cardio-timer-card" id="cycleCard">
         <div id="ctLabel" style="font-size:13px;font-weight:700;color:var(--cardio);margin-bottom:10px;">🚲 마무리 사이클</div>
         <div class="ct-display" id="ctDisplay">15:00</div>
@@ -354,7 +359,7 @@ main{flex:1;padding:8px 16px 40px;}
       <div class="log-filter" id="logModeFilter">
         <div class="lf-btn active" data-lmode="upper" onclick="setLogMode('upper')">💪 상체</div>
         <div class="lf-btn" data-lmode="lower" onclick="setLogMode('lower')">🦵 하체</div>
-        <div class="lf-btn" data-lmode="cardio" onclick="setLogMode('cardio')">🔔 유산소</div>
+        <div class="lf-btn" data-lmode="kb" onclick="setLogMode('kb')">🔔 케틀벨</div>
       </div>
       <div style="font-size:11px;color:var(--dim);margin:8px 0 6px;">기간</div>
       <div class="log-filter" id="logPeriodFilter">
@@ -399,97 +404,106 @@ main{flex:1;padding:8px 16px 40px;}
    workout-data.json 파일이 리포에 있으면 그쪽이 우선되지만,
    없으면(현재 구성) 아래 내용이 그대로 사용됩니다.
    루틴을 바꾸려면 이 블록을 수정하세요.
-   기준: 구글시트 '운동' 탭 (중량 / 세트별 횟수 / 세트 간 휴식)
+   기준: 구글시트 '운동2' 탭 (상체·하체 버전4)
+   group: 같은 글자끼리 슈퍼세트(교대 진행). rest = 전환 휴식, soloRest = 짝이 끝난 뒤 혼자 남았을 때 휴식
+   ※ 로그는 종목 이름으로 저장되므로 이름을 바꾸면 이전 기록과 연결이 끊깁니다.
    ============================================================ */
 const FALLBACK_DATA = {
   upper:{
-    name:"상체",title:"UPPER",warmup:"스트레칭 10분",cycle:15,
+    name:"상체",title:"UPPER",warmup:"동적 스트레칭 5분",cycle:15,
     exercises:[
       {name:"Pull up",part:"등",
        vest:{label:"무게조끼",default:15},dumbbell:null,
-       sets:[7,6,5,4],goal:"4set × 7회",rest:120},
+       sets:[7,6,5,4],goal:"4set × 7회",rest:120,note:"단독 진행 (조끼 15kg)"},
       {name:"Push up",part:"가슴",
        vest:{label:"무게조끼",default:20},dumbbell:null,
-       sets:[18,16,14,10,8],goal:"5set × 18회",rest:120},
-      {name:"오버헤드숄더 프레스",part:"어깨",
-       vest:null,dumbbell:{label:"덤벨(한쪽)",default:12},
-       sets:[9,8,7,7],goal:"4set × 9회",rest:90},
-      {name:"Chin up",part:"등",
+       sets:[18,16,14,10,8],goal:"5set × 18회",rest:120,note:"단독 진행 (조끼 20kg)"},
+      {name:"Chin up",part:"등",group:"A",
        vest:null,dumbbell:null,
-       sets:[10,7,7],goal:"3set × 10회",rest:120,note:"맨몸"},
-      {name:"Side Lateral Raise",part:"어깨",
+       sets:[10,7,7],goal:"3set × 10회",rest:70,soloRest:90,note:"맨몸 · 숄더프레스와 교대"},
+      {name:"오버헤드숄더 프레스",part:"어깨",group:"A",
+       vest:null,dumbbell:{label:"덤벨(한쪽)",default:12},
+       sets:[9,8,7,7],goal:"4set × 9회",rest:70,soloRest:90,note:"친업과 교대 · 4세트째는 단독 1분 30초"},
+      {name:"One arm row",part:"등",group:"B",
+       vest:null,dumbbell:{label:"덤벨",default:24},
+       sets:[8,8,8],goal:"3set × 8회",rest:70,soloRest:90,note:"사이드 레터럴과 교대"},
+      {name:"Side Lateral Raise",part:"어깨",group:"B",
        vest:null,dumbbell:{label:"덤벨(한쪽)",default:8},
-       sets:[9,9,8],goal:"3set × 9회",rest:90},
+       sets:[9,9,8],goal:"3set × 9회",rest:70,soloRest:90,note:"원암로우와 교대"},
       {name:"Dumbbell Curl",part:"이두근",
        vest:null,dumbbell:{label:"덤벨",default:12},
        sets:[9,8,8],goal:"3set × 9회",rest:90},
       {name:"Decline Push up",part:"윗가슴",
        vest:null,dumbbell:null,
-       sets:[25,20,15],goal:"3set × 25회",rest:120},
-      {name:"One arm Low",part:"등",
-       vest:null,dumbbell:{label:"덤벨",default:24},
-       sets:[8,8,8],goal:"3set × 8회",rest:90},
+       sets:[25,21,18],goal:"3set × 25회",rest:90,note:"발 높여서 · 윗가슴 자극"},
     ]
   },
   lower:{
-    name:"하체",title:"LOWER",warmup:"스트레칭 10분",cycle:15,
+    name:"하체",title:"LOWER",warmup:"동적 스트레칭 5분",cycle:0,
     exercises:[
-      {name:"양손 덤벨어깨 Squat",part:"하체",
-       vest:{label:"무게조끼",default:20},dumbbell:{label:"덤벨(한쪽)",default:20},
-       sets:[15,15,12,12],goal:"4set × 15회",rest:120},
+      {name:"캐틀벨 스윙",part:"후면사슬·파워",
+       vest:null,dumbbell:{label:"캐틀벨",default:28},
+       sets:[16,16,16,16,16],goal:"5set × 16회",rest:120,
+       note:"힙 힌지 · 벨이 가슴 아래로 떨어지면 세트 종료"},
       {name:"양손 덤벨 Squat",part:"하체",
        vest:{label:"무게조끼",default:20},dumbbell:{label:"덤벨(한쪽)",default:28},
        sets:[5,5,5],goal:"3set × 5회",rest:120},
-      {name:"Crunch",part:"코어",
-       vest:null,dumbbell:{label:"덤벨",default:10},
-       sets:[20,20,15],goal:"3set × 20회",rest:90,note:"1~2세트 맨몸 / 3세트 덤벨10kg"},
-      {name:"Reverse Crunch",part:"코어",
-       vest:null,dumbbell:null,
-       sets:[18,17,10],goal:"3set × 18회",rest:90,note:"3세트 행잉레그레이즈"},
-      {name:"Hip Bridge",part:"코어",
-       vest:null,dumbbell:{label:"덤벨",default:24},
-       sets:[10,10,10],goal:"3set × 10회",rest:90,note:"회당10초 유지"},
+      {name:"양손 덤벨어깨 Squat",part:"하체",
+       vest:{label:"무게조끼",default:20},dumbbell:{label:"덤벨(한쪽)",default:20},
+       sets:[15,15,15],goal:"3set × 15회",rest:120},
       {name:"루마니안 Dead Lift",part:"후면사슬",
        vest:null,dumbbell:{label:"덤벨(한쪽)",default:32},
        sets:[9,8,8,8],goal:"4set × 9회",rest:120},
       {name:"덤벨 Split Squat",part:"하체",
        vest:null,dumbbell:{label:"덤벨(한쪽)",default:20},
-       sets:[8,8,8,20,15],goal:"3set × 8회 + 고블린 2set",rest:120,note:"1~3세트 한다리씩 / 4~5세트 고블린 Squat"},
-      {name:"트라이셉 익스텐션",part:"삼두근",
+       sets:[10,10,10],goal:"3set × 10회",rest:120,note:"한다리씩"},
+      {name:"트라이셉 익스텐션",part:"삼두근",group:"B",
        vest:null,dumbbell:{label:"덤벨",default:14},
-       sets:[5,5,5],goal:"3set × 5회",rest:90},
+       sets:[5,5,5],goal:"3set × 5회",rest:60,soloRest:60,note:"트라이세트 B1 → 크런치 → 리버스 크런치"},
+      {name:"Crunch",part:"코어",group:"B",
+       vest:null,dumbbell:{label:"덤벨",default:10},
+       sets:[20,20,15],goal:"3set × 20회",rest:60,soloRest:60,note:"1~2세트 맨몸 / 3세트 덤벨10kg"},
+      {name:"Reverse Crunch",part:"코어",group:"B",
+       vest:null,dumbbell:null,
+       sets:[18,17,10],goal:"3set × 18회",rest:60,soloRest:60,note:"3세트 행잉레그레이즈"},
     ]
   },
-  cardio:{
-    name:"유산소",title:"CARDIO",warmup:"스트레칭 5분",cycle:30,
+  kb:{
+    name:"케틀벨",title:"KB SWING",warmup:"스트레칭 5분",cycle:30,
     exercises:[
       {name:"캐틀벨 스윙",part:"전신",
-       vest:null,dumbbell:{label:"캐틀벨",default:20},
-       sets:[12,12,12,12,12,12,12,12,12,12],goal:"10set × 12회",rest:120,
-       note:"힙 힌지로 폭발적 스윙 / 허리 아닌 둔근·햄스트링 사용"},
+       vest:null,dumbbell:{label:"캐틀벨",default:28},
+       sets:[16,16,16,16,16,16,16,16,16,16],goal:"10set × 16회",rest:120,
+       note:"2회 연속 전 세트 성공 시 +2회 → 20회 도달 시 32kg·10회로 복귀"},
     ]
+  },
+  cycle:{
+    name:"사이클",title:"ZONE 2",warmup:"스트레칭 5분",cycle:60,
+    exercises:[]
   }
 };
 
+const MODES=['upper','lower','kb','cycle'];
+
 /* 주간 기본 루틴 (0=일 1=월 2=화 3=수 4=목 5=금 6=토)
-   월 유산소 / 화 하체 / 수 유산소 / 목 상체 / 금 유산소 / 토 하체
-   일 주간 상체 + 야간 유산소  ← 하루 2세션
+   월 하체 / 화 상체 / 수 케틀벨 / 목 사이클(존2 60분) / 금 하체 / 토 상체 / 일 케틀벨
+   힌지(스윙·RDL)는 월·수·금·일 — 하루씩 걸러 배치
    ※ 다른 일정으로 변경 가능 (탭에서 직접 선택) */
 const FALLBACK_WEEK_PLAN={
-  0:['upper','cardio'],  // 일 — 주간 상체 / 야간 유산소
-  1:['cardio'],          // 월
-  2:['lower'],           // 화
-  3:['cardio'],          // 수
-  4:['upper'],           // 목
-  5:['cardio'],          // 금
-  6:['lower'],           // 토
+  0:['kb'],      // 일
+  1:['lower'],   // 월
+  2:['upper'],   // 화
+  3:['kb'],      // 수
+  4:['cycle'],   // 목
+  5:['lower'],   // 금
+  6:['upper'],   // 토
 };
 
 /* 런타임 데이터 — workout-data.json 로드 성공 시 교체됩니다 */
 let DATA = FALLBACK_DATA;
 let WEEK_PLAN = FALLBACK_WEEK_PLAN;
 let DATA_META = {source:'내장 데이터', generatedAt:null};
-const MODE_KR={upper:'상체',lower:'하체',cardio:'유산소'};
+const MODE_KR={upper:'상체',lower:'하체',kb:'케틀벨',cycle:'사이클'};
 
 const DAY_KR=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
 const DAY_EN=['SUN','MON','TUE','WED','THU','FRI','SAT'];
@@ -509,16 +523,17 @@ let logMode='upper', logPeriod='all';
    DATA LOADER — workout-data.json(구글시트 자동 생성) 우선 로드
    ============================================================ */
 const DATA_URL='workout-data.json';
-const DATA_CACHE_KEY='workout_data_cache_v1';
+const DATA_CACHE_KEY='workout_data_cache_v2';
 
 /* 구조가 앱이 기대하는 모양인지 최소 검증. 깨진 JSON이 배포돼도
    앱이 백지로 뜨지 않고 내장 데이터로 되돌아가게 하는 안전장치. */
 function validateData(d){
   if(!d||typeof d!=='object') return '최상위 객체가 아님';
-  for(const k of ['upper','lower','cardio']){
+  for(const k of ['upper','lower','kb','cardio','cycle']){
     const m=d[k];
-    if(!m){ if(k==='cardio') continue; return k+' 누락'; }   // cardio는 선택 항목
-    if(!Array.isArray(m.exercises)||!m.exercises.length) return k+'.exercises 비어있음';
+    if(!m){ if(k==='upper'||k==='lower') return k+' 누락'; continue; }   // kb·cycle(구 cardio)은 선택 항목
+    if(!Array.isArray(m.exercises)) return k+'.exercises 배열 아님';
+    if(!m.exercises.length&&k!=='cycle') return k+'.exercises 비어있음';
     for(const [i,ex] of m.exercises.entries()){
       if(!ex.name) return `${k}.exercises[${i}].name 누락`;
       if(!Array.isArray(ex.sets)||!ex.sets.length) return `${k}.exercises[${i}].sets 비어있음`;
@@ -529,7 +544,9 @@ function validateData(d){
 }
 
 function applyData(d,sourceLabel){
-  DATA={upper:d.upper,lower:d.lower,cardio:d.cardio||FALLBACK_DATA.cardio};
+  DATA={upper:d.upper,lower:d.lower,
+        kb:d.kb||d.cardio||FALLBACK_DATA.kb,          // 구버전 cardio 키 호환
+        cycle:d.cycle||FALLBACK_DATA.cycle};
   /* weekPlan(배열, 하루 2세션 가능) 우선 / 구버전 weekMap(문자열)도 호환 */
   const src=d.weekPlan||d.weekMap;
   if(src){
@@ -537,7 +554,7 @@ function applyData(d,sourceLabel){
     for(let i=0;i<7;i++){
       let v=src[i]??src[String(i)];
       if(typeof v==='string') v=[v];
-      const list=Array.isArray(v)?v.filter(x=>x==='upper'||x==='lower'||x==='cardio'):[];
+      const list=Array.isArray(v)?v.map(x=>x==='cardio'?'kb':x).filter(x=>MODES.includes(x)):[];
       wp[i]=list.length?list:FALLBACK_WEEK_PLAN[i];
     }
     WEEK_PLAN=wp;
@@ -637,6 +654,7 @@ function init(){
   document.getElementById('ageIn').addEventListener('input',updateHR);
   document.getElementById('restHrIn').addEventListener('input',updateHR);
   document.getElementById('ctDuration').addEventListener('input',()=>{if(!ctRunning)resetCardioDisplay();});
+  migrateLog(); // 구버전 로그 → 이름 키
   pruneLog();   // 오래된 로그 정리
   selectMode(startMode);
 }
@@ -662,8 +680,10 @@ function hasProgress(mode){
 }
 /* 오늘 해당 루틴을 전부 끝냈는지 */
 function isModeDone(mode){
+  if(!DATA[mode]) return false;
+  if(!DATA[mode].exercises.length) return !!record['__done_'+mode];   // 사이클: 타이머 완료 시 완료
   const r=record[mode];
-  if(!r||!DATA[mode]) return false;
+  if(!r) return false;
   return DATA[mode].exercises.every((_,i)=>r[i]&&r[i].done);
 }
 
@@ -673,12 +693,15 @@ function selectMode(mode){
   document.querySelector('.mode-tab[data-mode="'+mode+'"]').classList.add('active');
   const cfg=DATA[mode];
   document.getElementById('routineTitle').textContent=cfg.title;
-  const isCardio=mode==='cardio';
-  /* 심박존 카드는 유산소에서만, 종목 리스트·워밍업·진행률은 모든 루틴 공통 */
+  const isCardio=mode==='kb'||mode==='cycle';
+  const hasEx=cfg.exercises.length>0;
+  /* 심박존 카드는 케틀벨·사이클에서만, 종목 리스트·진행률은 종목이 있는 루틴만 */
   document.getElementById('cardioView').classList.toggle('show',isCardio);
-  document.getElementById('exerciseList').style.display='block';
+  document.getElementById('exerciseList').style.display=hasEx?'block':'none';
   document.getElementById('warmupBox').style.display='flex';
-  document.getElementById('progressWrap').style.display='block';
+  document.getElementById('progressWrap').style.display=hasEx?'block':'none';
+  /* 사이클 카드는 사이클 시간이 있는 루틴만 (하체는 없음) */
+  document.getElementById('cycleCard').style.display=cfg.cycle?'':'none';
   document.getElementById('finishBanner').classList.remove('show');
   document.getElementById('warmupTxt').textContent=cfg.warmup;
   renderExercises();
@@ -687,8 +710,9 @@ function selectMode(mode){
   /* 사이클 목표시간을 루틴에 맞춰 세팅 (타이머 작동 중이면 건드리지 않음) */
   const mins=cfg.cycle||15;
   document.getElementById('ctLabel').textContent=
-    isCardio?`🚲 사이클 ${mins}분 (캐틀벨 후 본 유산소)`:`🚲 마무리 사이클 ${mins}분`;
-  if(!ctRunning){
+    mode==='cycle'?`🚲 Zone 2 사이클 ${mins}분`:
+    mode==='kb'?`🚲 사이클 ${mins}분 (스윙 후 Zone 2)`:`🚲 마무리 사이클 ${mins}분`;
+  if(!ctRunning&&cfg.cycle){
     document.getElementById('ctDuration').value=mins;
     resetCardioDisplay();
   }
@@ -709,12 +733,13 @@ function renderPlanHint(){
 
 /* ============ EXERCISE RENDER ============ */
 function getLastWeight(mode,ei){
-  /* 로그에서 해당 운동의 가장 최근 날짜 중량 반환 {vest, dumbbell} */
+  /* 로그에서 해당 운동의 가장 최근 날짜 중량 반환 {vest, dumbbell} — 종목 이름 기준 */
   try{
     const log=JSON.parse(localStorage.getItem(LOG_KEY))||{};
-    const dates=Object.keys(log).filter(d=>log[d][mode]&&log[d][mode][ei]).sort().reverse();
+    const key=DATA[mode].exercises[ei].name;
+    const dates=Object.keys(log).filter(d=>log[d][mode]&&log[d][mode][key]).sort().reverse();
     if(!dates.length) return null;
-    const last=log[dates[0]][mode][ei];
+    const last=log[dates[0]][mode][key];
     return {vest:last.vest,dumbbell:last.dumbbell,date:dates[0],sets:last.sets};
   }catch(e){return null;}
 }
@@ -783,7 +808,7 @@ function renderExercises(){
       <div class="ex-head" onclick="toggleCard(${ei})">
         <div class="ex-num">${rec.done?'✓':(ei+1)}</div>
         <div class="ex-info">
-          <div class="ex-name">${ex.name}</div>
+          <div class="ex-name">${ssLabel(currentMode,ei)?`<span class="ss-badge">${ssLabel(currentMode,ei)}</span>`:''}${ex.name}</div>
           <div class="ex-meta"><span class="tag">${ex.part}</span>${doneSets}/${totalSets} 세트</div>
         </div>
         <div class="chev">▼</div>
@@ -791,7 +816,7 @@ function renderExercises(){
       <div class="ex-body"><div class="ex-body-in">
         <div class="target-row">
           <div class="target-box"><div class="t-l">🎯 목표</div><div class="t-v">${ex.goal}</div></div>
-          <div class="target-box"><div class="t-l">⏱ 세트 휴식</div><div class="t-v">${ex.rest>=60?(ex.rest%60?Math.floor(ex.rest/60)+'분 '+(ex.rest%60)+'초':Math.floor(ex.rest/60)+'분'):ex.rest+'초'}</div></div>
+          <div class="target-box"><div class="t-l">⏱ ${ex.group?'교대 휴식':'세트 휴식'}</div><div class="t-v">${fmtSec(ex.rest)}</div></div>
           <div class="target-box"><div class="t-l">📌 직전 중량</div><div class="t-v" style="font-size:11px;">${prevStr}</div></div>
         </div>
         ${ex.note?`<div style="font-size:12px;color:#7a9abf;background:rgba(100,140,200,0.08);border-left:3px solid var(--accent2);border-radius:0 6px 6px 0;padding:6px 10px;margin-bottom:8px;">📝 ${ex.note}</div>`:''}
@@ -881,6 +906,32 @@ function completeSet(ei,si,restSec){
   const isLast=si===totalSets-1;
   const nextName=ei<DATA[rkey].exercises.length-1?'다음: '+DATA[rkey].exercises[ei+1].name:'마지막 운동입니다';
 
+  /* 슈퍼세트: 같은 group 안에서 세트가 남은 다음 종목으로 교대 */
+  if(ex.group){
+    if(isLast){
+      record[rkey][ei].done=true; saveRecord();
+      saveExerciseLog(rkey,ei);
+      document.getElementById('ex-'+ei).classList.add('done');
+      refreshCardMeta(ei);
+    }
+    const t=nextInGroup(rkey,ei);
+    if(t){
+      const tex=DATA[rkey].exercises[t.i];
+      const sec=t.i===ei?(ex.soloRest||ex.rest):ex.rest;
+      startRest(sec,t.i===ei?'세트 사이 휴식':'슈퍼세트 전환',
+        '다음: '+(ssLabel(rkey,t.i)?ssLabel(rkey,t.i)+' ':'')+tex.name+' '+(t.si+1)+'세트',
+        ()=>{openCard(t.i);document.getElementById('ex-'+t.i).scrollIntoView({behavior:'smooth',block:'center'});});
+      return;
+    }
+    /* 그룹 전체 완료 → 그룹 다음 종목으로 */
+    const exs=DATA[rkey].exercises;
+    let lastIdx=ei; exs.forEach((e,i)=>{if(e.group===ex.group) lastIdx=Math.max(lastIdx,i);});
+    const nxt=exs.findIndex((_,i)=>i>lastIdx&&!(record[rkey][i]&&record[rkey][i].done));
+    startRest(Math.max(ex.soloRest||ex.rest,90),'운동 사이 휴식',
+      nxt>=0?'다음: '+exs[nxt].name:'마지막 운동입니다',()=>goNextExercise(lastIdx));
+    return;
+  }
+
   if(isLast){
     record[rkey][ei].done=true; saveRecord();
     saveExerciseLog(rkey,ei);   // ← 로그 저장
@@ -890,6 +941,31 @@ function completeSet(ei,si,restSec){
   }else{
     startRest(restSec,'세트 사이 휴식',(si+2)+'세트 준비',()=>{});
   }
+}
+
+/* 슈퍼세트 라벨: group 'A'의 첫 종목 → 'A1', 두 번째 → 'A2' */
+function ssLabel(mode,ei){
+  const exs=DATA[mode].exercises, g=exs[ei].group;
+  if(!g) return '';
+  let n=0; for(let i=0;i<=ei;i++) if(exs[i].group===g) n++;
+  return g+n;
+}
+/* 현재 종목 다음 순서로 세트가 남은 같은 그룹 종목 {i, si} (없으면 null) */
+function nextInGroup(mode,ei){
+  const exs=DATA[mode].exercises, g=exs[ei].group;
+  const members=exs.map((e,i)=>i).filter(i=>exs[i].group===g);
+  const pos=members.indexOf(ei);
+  for(let k=1;k<=members.length;k++){
+    const i=members[(pos+k)%members.length];
+    const r=record[mode][i];
+    if(r&&r.done) continue;
+    const doneCnt=r?Object.keys(r.sets).filter(x=>r.sets[x]&&r.sets[x].reps).length:0;
+    if(doneCnt<exs[i].sets.length) return {i,si:doneCnt};
+  }
+  return null;
+}
+function fmtSec(sec){
+  return sec>=60?(sec%60?Math.floor(sec/60)+'분 '+(sec%60)+'초':Math.floor(sec/60)+'분'):sec+'초';
 }
 
 function refreshCardMeta(ei){
@@ -949,7 +1025,8 @@ function updateProgress(){
 
 /* ============ LOG STORAGE ============ */
 /*
-  구조: { "2025-06-01": { upper: { 0: {vest:14,dumbbell:null,sets:{0:{reps:6},1:{reps:5}...}}, 1:{...} }, lower:{...} } }
+  구조: { "2025-06-01": { upper: { "Pull up": {vest:14,dumbbell:null,sets:{0:{reps:6},1:{reps:5}...}}, ... }, lower:{...}, kb:{...} } }
+  (구버전은 종목 순번(0,1,2…)으로 저장 → migrateLog()가 1회 이름 키로 변환)
   보존 정책:
     - 최근 90일(3개월): 모든 날짜 상세 보존
     - 90일 초과: 각 달의 마지막 운동일만 보존, 나머지 삭제
@@ -960,13 +1037,45 @@ function saveExerciseLog(mode,ei){
     if(!log[TODAY]) log[TODAY]={};
     if(!log[TODAY][mode]) log[TODAY][mode]={};
     const rec=record[mode][ei];
-    log[TODAY][mode][ei]={
+    log[TODAY][mode][DATA[mode].exercises[ei].name]={
       vest:rec.vest??null,
       dumbbell:rec.dumbbell??null,
       sets:rec.sets
     };
     localStorage.setItem(LOG_KEY,JSON.stringify(log));
   }catch(e){}
+}
+
+/* 구버전 로그(순번 키, cardio 모드)를 이름 키로 1회 변환.
+   순번 → 이름 매핑은 직전 배포본의 종목 순서 기준 */
+const LEGACY_ORDER={
+  upper:["Pull up","Push up","오버헤드숄더 프레스","Chin up","Side Lateral Raise","Dumbbell Curl","Decline Push up","One arm row"],
+  lower:["양손 덤벨어깨 Squat","양손 덤벨 Squat","Crunch","Reverse Crunch","Hip Bridge","루마니안 Dead Lift","덤벨 Split Squat","트라이셉 익스텐션"],
+  cardio:["캐틀벨 스윙"]
+};
+const LOG_SCHEMA_KEY='workout_log_schema';
+function migrateLog(){
+  try{
+    if(localStorage.getItem(LOG_SCHEMA_KEY)==='name-v1') return;
+    const log=JSON.parse(localStorage.getItem(LOG_KEY))||{};
+    for(const d of Object.keys(log)){
+      for(const mode of Object.keys(log[d])){
+        const names=LEGACY_ORDER[mode]; if(!names) continue;
+        const target=mode==='cardio'?'kb':mode;
+        const src=log[d][mode], out=log[d][target]||{};
+        for(const k of Object.keys(src)){
+          const nm=/^\d+$/.test(k)?names[+k]:k;
+          if(nm&&out[nm]==null) out[nm]=src[k];
+        }
+        if(target!==mode) delete log[d][mode];
+        /* 순번 키 제거 */
+        for(const k of Object.keys(out)) if(/^\d+$/.test(k)) delete out[k];
+        log[d][target]=out;
+      }
+    }
+    localStorage.setItem(LOG_KEY,JSON.stringify(log));
+    localStorage.setItem(LOG_SCHEMA_KEY,'name-v1');
+  }catch(e){console.warn('로그 변환 실패',e);}
 }
 
 function pruneLog(){
@@ -1025,14 +1134,15 @@ function renderLog(){
     let html='';
     exs.forEach((ex,ei)=>{
       // 이 운동의 날짜별 데이터
-      const exDates=dates.filter(d=>log[d][logMode][ei]!=null);
+      const key=ex.name;
+      const exDates=dates.filter(d=>log[d][logMode][key]!=null);
       if(!exDates.length) return;
 
       const hasVest=!!ex.vest, hasDb=!!ex.dumbbell;
 
       // 최근 중량 변화 미니차트 데이터
       const chartData=exDates.slice(0,12).reverse().map(d=>{
-        const e=log[d][logMode][ei];
+        const e=log[d][logMode][key];
         const w=(e.vest||0)+(e.dumbbell||0);
         return {date:d.slice(5),w};
       });
@@ -1054,8 +1164,8 @@ function renderLog(){
       // 날짜별 세트 상세
       let datesHTML='';
       exDates.forEach((d,di)=>{
-        const e=log[d][logMode][ei];
-        const prevD=exDates[di+1]?log[exDates[di+1]][logMode][ei]:null;
+        const e=log[d][logMode][key];
+        const prevD=exDates[di+1]?log[exDates[di+1]][logMode][key]:null;
 
         // 중량 변화 비교
         let wChangeHTML='';
@@ -1228,6 +1338,9 @@ function cardioStart(){
       document.getElementById('ctStartBtn').className='ct-start';
       playSound();if(navigator.vibrate)navigator.vibrate([300,150,300,150,300]);
       showToast('🎉 사이클 완료! 수고하셨습니다');
+      if(currentMode==='cycle'){record['__done_cycle']=true;saveRecord();
+        document.getElementById('finishSub').textContent='Zone 2 사이클 '+(DATA.cycle.cycle||60)+'분 완료! 🚲';
+        document.getElementById('finishBanner').classList.add('show');}
     }
   },1000);
 }
